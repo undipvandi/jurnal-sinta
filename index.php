@@ -25,12 +25,49 @@
         }
         ?>
 
-        <div class="mb-3">
-            <a href="create.php" class="btn btn-primary">Tambah Data Jurnal</a>
+        <div class="row mb-3 align-items-center">
+            <div class="col-md-2 mb-2 mb-md-0">
+                <a href="create.php" class="btn btn-primary w-100">Tambah Data</a>
+            </div>
+            <div class="col-md-4 mb-2 mb-md-0">
+                <input type="text" id="searchInput" class="form-control" placeholder="Cari bebas (Nama, Kampus, dsb)...">
+            </div>
+            <div class="col-md-3 mb-2 mb-md-0">
+                <select id="filterSinta" class="form-select">
+                    <option value="">Semua Akreditasi Sinta</option>
+                    <?php
+                    $file = 'data.json';
+                    $data = [];
+                    if (file_exists($file)) {
+                        $json = file_get_contents($file);
+                        $data = json_decode($json, true);
+                    }
+                    $sinta_list = [];
+                    if (!empty($data)) {
+                        foreach ($data as $row) {
+                            if (!empty($row['akreditasi_sinta']) && !in_array($row['akreditasi_sinta'], $sinta_list)) {
+                                $sinta_list[] = $row['akreditasi_sinta'];
+                            }
+                        }
+                        sort($sinta_list);
+                        foreach ($sinta_list as $sinta) {
+                            echo '<option value="' . htmlspecialchars($sinta) . '">' . htmlspecialchars($sinta) . '</option>';
+                        }
+                    }
+                    ?>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="filterFastTrack" class="form-select">
+                    <option value="">FastTrack? (Semua)</option>
+                    <option value="Ya">Ya</option>
+                    <option value="Tidak">Tidak</option>
+                </select>
+            </div>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-striped table-hover align-middle">
+            <table class="table table-bordered table-striped table-hover align-middle" id="jurnalTable">
                 <thead class="table-dark">
                     <tr>
                         <th>No</th>
@@ -86,5 +123,61 @@
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const filterSinta = document.getElementById("filterSinta");
+            const filterFastTrack = document.getElementById("filterFastTrack");
+            const table = document.getElementById("jurnalTable");
+            const tbody = table.querySelector("tbody");
+            const rows = tbody.querySelectorAll("tr");
+
+            function filterTable() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const sintaTerm = filterSinta.value.toLowerCase();
+                const fastTrackTerm = filterFastTrack.value.toLowerCase();
+
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    // Cek jika ini adalah row pesan kosong "Belum ada data..."
+                    if (row.cells.length === 1) return;
+
+                    const rowText = row.innerText.toLowerCase();
+                    const sintaCellText = row.cells[4].innerText.toLowerCase();
+                    const fastTrackCellText = row.cells[9].innerText.toLowerCase();
+
+                    const matchesSearch = rowText.includes(searchTerm);
+                    const matchesSinta = sintaTerm === "" || sintaCellText === sintaTerm;
+                    const matchesFastTrack = fastTrackTerm === "" || fastTrackCellText === fastTrackTerm;
+
+                    if (matchesSearch && matchesSinta && matchesFastTrack) {
+                        row.style.display = "";
+                        visibleCount++;
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+
+                // Opsional: menampilkan pesan jika hasil pencarian tidak ditemukan
+                let emptyRow = document.getElementById("emptyResultRow");
+                if (visibleCount === 0 && rows.length > 0 && rows[0].cells.length > 1) {
+                    if (!emptyRow) {
+                        emptyRow = document.createElement("tr");
+                        emptyRow.id = "emptyResultRow";
+                        emptyRow.innerHTML = `<td colspan="11" class="text-center">Data tidak ditemukan.</td>`;
+                        tbody.appendChild(emptyRow);
+                    }
+                } else if (emptyRow) {
+                    emptyRow.remove();
+                }
+            }
+
+            searchInput.addEventListener("keyup", filterTable);
+            filterSinta.addEventListener("change", filterTable);
+            filterFastTrack.addEventListener("change", filterTable);
+        });
+    </script>
 </body>
 </html>

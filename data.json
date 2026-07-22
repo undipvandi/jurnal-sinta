@@ -1,1 +1,26 @@
-[]
+[
+    {
+        "id": "6a602a6453282",
+        "nama_jurnal": "Data Dummy 1",
+        "kampus": "Kampus A",
+        "subject_area": "IT",
+        "akreditasi_sinta": "Sinta 2",
+        "masa_berlaku": "2025",
+        "tanggal_publikasi": "1 Jan 2023",
+        "situs_web": "https:\/\/example.com",
+        "biaya": "1M",
+        "fast_track": "Ya"
+    },
+    {
+        "id": "6a602a6ca0444",
+        "nama_jurnal": "Data Dummy 2",
+        "kampus": "Kampus B",
+        "subject_area": "Hukum",
+        "akreditasi_sinta": "Sinta 1",
+        "masa_berlaku": "2024",
+        "tanggal_publikasi": "5 Mei 2023",
+        "situs_web": "https:\/\/example2.com",
+        "biaya": "2M",
+        "fast_track": "Tidak"
+    }
+]
